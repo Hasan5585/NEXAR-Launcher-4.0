@@ -136,13 +136,13 @@ fun LauncherScreen() {
     val favApps = remember(favorites, byPkg) { favorites.mapNotNull { byPkg[it] } }
     val recentApps = remember(recents, byPkg) { recents.mapNotNull { byPkg[it] } }
     val folderRows = remember(visible, folders) {
-        Folders.map { f -> f to visible.filter { folders[it.pkg] == f } }.filter { it.second.isNotEmpty() }
+        Folders.map { f -> f to visible.filter { folders[it.pkg] == f.id } }.filter { it.second.isNotEmpty() }
     }
     // which row receives the initial focus
     val firstRow = when {
         favApps.isNotEmpty() -> "fav"
         recentApps.isNotEmpty() -> "rec"
-        folderRows.isNotEmpty() -> "folder:${folderRows.first().first}"
+        folderRows.isNotEmpty() -> "folder:${folderRows.first().first.id}"
         else -> "all"
     }
 
@@ -287,7 +287,7 @@ fun LauncherScreen() {
                             target = target,
                             onFocus = { focusedApp = null },
                             onClick = {
-                                if (!openLiveTv(ctx, prefs)) toast("برنامه‌ی تلویزیون پیدا نشد؛ از «شخصی‌سازی» انتخابش کنید")
+                                if (!openLiveTv(ctx, tvPkg, previewSrc)) toast("برنامه‌ی تلویزیون پیدا نشد؛ از «شخصی‌سازی» انتخابش کنید")
                             }
                         )
                     }
@@ -304,7 +304,7 @@ fun LauncherScreen() {
                     }
                     if (favApps.isNotEmpty()) row("fav", "علاقه‌مندی‌ها", favApps)
                     if (recentApps.isNotEmpty()) row("rec", "اخیراً استفاده شده", recentApps)
-                    folderRows.forEach { (f, list) -> row("folder:$f", "پوشه‌ی $f", list) }
+                    folderRows.forEach { (f, list) -> row("folder:${f.id}", "پوشه‌ی ${f.fa}", list) }
                     row("all", "همه‌ی برنامه‌ها", visible)
                     if (inputs.isNotEmpty()) item(key = "inputs") {
                         Column {
