@@ -1,3 +1,4 @@
+
 @file:OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package ir.goldiran.nexar.launcher
@@ -132,7 +133,9 @@ fun AppMenuDialog(
             Chip(if (isFav) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها", Modifier.focusRequester(first), onClick = onFav)
             SectionTitle("پوشه")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Folders.forEach { f -> Chip(f, selected = folder == f) { onFolder(f) } }
+                Folders.forEach { f ->
+                    Chip(f.fa, selected = folder == f.id) { onFolder(f.id) }
+                }
                 Chip("بدون پوشه", selected = folder == null) { onFolder(null) }
             }
             Chip(if (isLocked) "برداشتن قفل رمزدار" else "قفل رمزدار", onClick = onLock)
@@ -142,7 +145,6 @@ fun AppMenuDialog(
     }
 }
 
-/** 4-digit PIN keypad. Calls [onDone] with the entered code; the caller decides what it means. */
 @Composable
 fun PinDialog(title: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
     var pin by remember { mutableStateOf("") }
@@ -174,7 +176,6 @@ fun PinDialog(title: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
     }
 }
 
-/** Shortcuts to the system settings screens that matter on a TV. */
 @Composable
 fun QuickPanel(ctx: Context, onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
