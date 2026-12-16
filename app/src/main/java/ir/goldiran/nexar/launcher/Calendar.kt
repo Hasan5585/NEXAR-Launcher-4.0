@@ -3,14 +3,22 @@ package ir.goldiran.nexar.launcher
 
 import android.icu.util.Calendar
 import android.icu.util.IslamicCalendar
-import android.icu.util.PersianCalendar
+import android.icu.util.ULocale
 
 data class Occasion(val title: String, val off: Boolean)
-private data class Ev(val m: Int, val d: Int, val title: String, val off: Boolean)
+
+private data class Ev(
+    val m: Int,
+    val d: Int,
+    val title: String,
+    val off: Boolean
+)
 
 private val JALALI = listOf(
-    Ev(1, 1, "نوروز", true), Ev(1, 2, "نوروز", true),
-    Ev(1, 3, "نوروز", true), Ev(1, 4, "نوروز", true),
+    Ev(1, 1, "نوروز", true),
+    Ev(1, 2, "نوروز", true),
+    Ev(1, 3, "نوروز", true),
+    Ev(1, 4, "نوروز", true),
     Ev(1, 12, "روز جمهوری اسلامی", true),
     Ev(1, 13, "سیزده‌به‌در", true),
     Ev(3, 14, "رحلت امام خمینی", true),
@@ -40,25 +48,38 @@ private val HIJRI = listOf(
     Ev(12, 18, "عید غدیر خم", true)
 )
 
+private fun createPersianCalendar(ms: Long): Calendar {
+    return Calendar.getInstance(
+        ULocale("fa_IR@calendar=persian")
+    ).apply {
+        timeInMillis = ms
+    }
+}
+
 fun occasionsOn(ms: Long): List<Occasion> {
-    val p = PersianCalendar()
-    p.timeInMillis = ms
+    val p = createPersianCalendar(ms)
 
-    val h = IslamicCalendar()
-    h.timeInMillis = ms
+    val h = IslamicCalendar().apply {
+        timeInMillis = ms
+    }
 
-    val pm: Int = p.get(Calendar.MONTH) + 1
-    val pd: Int = p.get(Calendar.DAY_OF_MONTH)
-    val hm: Int = h.get(Calendar.MONTH) + 1
-    val hd: Int = h.get(Calendar.DAY_OF_MONTH)
+    val pm = p.get(Calendar.MONTH) + 1
+    val pd = p.get(Calendar.DAY_OF_MONTH)
+
+    val hm = h.get(Calendar.MONTH) + 1
+    val hd = h.get(Calendar.DAY_OF_MONTH)
 
     val out = mutableListOf<Occasion>()
 
     JALALI.filter { it.m == pm && it.d == pd }
-        .forEach { out.add(Occasion(it.title, it.off)) }
+        .forEach {
+            out.add(Occasion(it.title, it.off))
+        }
 
     HIJRI.filter { it.m == hm && it.d == hd }
-        .forEach { out.add(Occasion(it.title, it.off)) }
+        .forEach {
+            out.add(Occasion(it.title, it.off))
+        }
 
     if (p.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
         out.add(Occasion("جمعه", true))
@@ -67,14 +88,23 @@ fun occasionsOn(ms: Long): List<Occasion> {
     return out
 }
 
-fun nextOccasion(ms: Long, days: Int = 60): Pair<Int, Occasion>? {
+fun nextOccasion(
+    ms: Long,
+    days: Int = 60
+): Pair<Int, Occasion>? {
     for (i in 1..days) {
-        val list = occasionsOn(ms + i * 86_400_000L)
+        val futureTime = ms + i * 86_400_000L
+
+        val list = occasionsOn(futureTime)
             .filter { it.title != "جمعه" }
 
-        val pick = list.firstOrNull { it.off } ?: list.firstOrNull()
+        val pick = list.firstOrNull { it.off }
+            ?: list.firstOrNull()
 
-        if (pick != null) return i to pick
+        if (pick != null) {
+            return Pair(i, pick)
+        }
     }
+
     return null
 }
